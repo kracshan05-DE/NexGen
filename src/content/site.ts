@@ -14,15 +14,16 @@ export const site = {
   summary:
     "Specialist cleaning and facility maintenance for critical, controlled and commercial environments across Australia.",
   locale: "en-AU",
-  phone: { display: "1300 639 436", href: "tel:1300639436", e164: "+611300639436" },
-  email: "enquiries@nexgenfm.com.au",
+  phone: { display: "+61 416 616 719", href: "tel:+61416616719", e164: "+61416616719" },
+  /** Public contact address, shown on the site. Enquiry emails are sent to ENQUIRY_TO_EMAIL. */
+  email: "sales@nexgen-facilities.com",
   cities: ["Sydney", "Melbourne", "Brisbane", "Perth", "Adelaide"],
   /** Time zone used for dates in the admin dashboard. */
   timeZone: "Australia/Sydney",
 
   // --- To be supplied by the client -------------------------------------
   /** Australian Business Number, e.g. "12 345 678 901". */
-  abn: null as string | null,
+  abn: "63 680 548 743" as string | null,
   /** Year the business was established, e.g. 2010. */
   established: null as number | null,
   social: {
@@ -40,11 +41,39 @@ export const site = {
   },
 } as const;
 
+/**
+ * Hero figures. Each is a claim the business must be able to back up
+ * (Australian Consumer Law): confirm them with the client before launch.
+ */
 export const stats = [
-  { value: "15+", label: "Years experience" },
-  { value: "500+", label: "Facilities serviced" },
-  { value: "8", label: "Service sectors" },
-  { value: "100%", label: "WHS compliant" },
+  {
+    value: "15",
+    suffix: "+",
+    label: "Years experience",
+    detail: "In commercial facility cleaning and maintenance",
+    icon: "calendar",
+  },
+  {
+    value: "500",
+    suffix: "+",
+    label: "Facilities serviced",
+    detail: "Across data centres, labs and warehouses",
+    icon: "warehouse",
+  },
+  {
+    value: "8",
+    suffix: "",
+    label: "Service sectors",
+    detail: "Specialist crews for every environment",
+    icon: "layers",
+  },
+  {
+    value: "100",
+    suffix: "%",
+    label: "WHS compliant",
+    detail: "Every crew, every site, every visit",
+    icon: "shield",
+  },
 ] as const;
 
 export const heroChecks = [

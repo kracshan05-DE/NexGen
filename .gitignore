@@ -1,0 +1,23 @@
+# dependencies
+node_modules
+
+# Next.js build output
+.next
+out
+
+# testing
+coverage
+
+# environment files: keep secrets out of git
+.env*
+!.env.example
+
+# Vercel
+.vercel
+
+# TypeScript
+*.tsbuildinfo
+next-env.d.ts
+
+# OS files
+.DS_Store

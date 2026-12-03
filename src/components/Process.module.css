@@ -1,3 +1,18 @@
+/* Soft diagonal hatching on the right, as in the V13 design. */
+.section {
+  position: relative;
+  background:
+    repeating-linear-gradient(135deg, rgba(18, 22, 28, 0.035) 0 1px, transparent 1px 12px)
+      right top / 26% 100% no-repeat,
+    linear-gradient(180deg, var(--tint), #fff);
+}
+
+@media (max-width: 760px) {
+  .section {
+    background: linear-gradient(180deg, var(--tint), #fff);
+  }
+}
+
 .list {
   display: grid;
   grid-template-columns: repeat(4, 1fr);

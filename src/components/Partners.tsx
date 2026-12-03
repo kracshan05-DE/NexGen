@@ -1,18 +1,31 @@
 import Image from "next/image";
+import type React from "react";
 import { resolvedPartners } from "@/lib/flags";
 import type { Partner } from "@/content/social-proof";
 import { Icon } from "./Icon";
 import { PlaceholderNote } from "./PlaceholderNote";
 import styles from "./Partners.module.css";
 
-function PartnerMark({ partner }: { partner: Partner }) {
+/*
+ * Logos come in every shape, from square badges to long wordmarks. Giving them
+ * all the same height makes wordmarks dominate, so each is sized to roughly
+ * the same visual area instead, within sensible limits.
+ */
+const LOGO_AREA = 4800;
+function logoHeight({ width, height }: { width: number; height: number }) {
+  const ratio = width / height;
+  return Math.round(Math.min(60, Math.max(26, Math.sqrt(LOGO_AREA / ratio))));
+}
+
+function PartnerMark({ partner, decorative = false }: { partner: Partner; decorative?: boolean }) {
   if (partner.logo) {
     return (
       <Image
         src={partner.logo}
-        alt={partner.name}
+        alt={decorative ? "" : partner.name}
         className={styles.logoImg}
-        sizes="160px"
+        style={{ "--logo-h": `${logoHeight(partner.logo)}px` } as React.CSSProperties}
+        sizes="240px"
       />
     );
   }
@@ -49,8 +62,19 @@ export function Partners() {
         </div>
       </div>
 
+      {/*
+        Moving content needs a way to stop it (WCAG 2.2.2). A checkbox does
+        that with CSS alone, so the section ships no JavaScript.
+      */}
+      <label className={styles.pause}>
+        <input type="checkbox" />
+        <span>Pause logos</span>
+      </label>
       <div className={styles.runner}>
-        <ul className={styles.track}>
+        <ul
+          className={styles.track}
+          style={{ "--duration": `${items.length * 3.5}s` } as React.CSSProperties}
+        >
           {items.map((partner) => (
             <li key={partner.name} className={styles.item}>
               <PartnerMark partner={partner} />
@@ -63,7 +87,7 @@ export function Partners() {
               className={`${styles.item} ${styles.repeat}`}
               aria-hidden="true"
             >
-              <PartnerMark partner={partner} />
+              <PartnerMark partner={partner} decorative />
             </li>
           ))}
         </ul>

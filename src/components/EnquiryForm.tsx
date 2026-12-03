@@ -24,9 +24,8 @@ import {
   type EnquiryErrors,
   type EnquiryField,
   type EnquiryValues,
+  type RequestType,
 } from "@/lib/enquiry";
-import { describeEstimate, facilityTypes } from "@/lib/estimator";
-import { useEstimate } from "./EstimateContext";
 import styles from "./EnquiryForm.module.css";
 
 const isEnquiryField = (name: string): name is EnquiryField =>
@@ -37,12 +36,35 @@ const subscribeToNothing = () => () => {};
 const useHydrated = () =>
   useSyncExternalStore(subscribeToNothing, () => true, () => false);
 
-export function EnquiryForm({ showPrivacyLink }: { showPrivacyLink: boolean }) {
+type Props = {
+  title: string;
+  /** One line under the title. */
+  intro?: string;
+  submitLabel: string;
+  requestType: RequestType;
+  /** The service the visitor asked about, when they came from a service card. */
+  service?: string | null;
+  showPrivacyLink: boolean;
+  /** "dark" sits on the contact section's photo; "light" sits in the pop-up. */
+  tone?: "dark" | "light";
+  /** Lets the pop-up hide its own heading once the form is sent. */
+  onSent?: () => void;
+};
+
+export function EnquiryForm({
+  title,
+  intro,
+  submitLabel,
+  requestType,
+  service = null,
+  showPrivacyLink,
+  tone = "dark",
+  onSent,
+}: Props) {
   const [state, formAction, pending] = useActionState(
     submitEnquiry,
     initialEnquiryState,
   );
-  const { estimate, setEstimate } = useEstimate();
   const id = useId();
   const formRef = useRef<HTMLFormElement>(null);
   const successRef = useRef<HTMLDivElement>(null);
@@ -92,22 +114,11 @@ export function EnquiryForm({ showPrivacyLink }: { showPrivacyLink: boolean }) {
     if (target instanceof HTMLElement) target.focus();
   };
 
-  // Facility type is the one field the estimator can pre-fill, so it is
-  // controlled. When a new estimate arrives, adopt its facility type.
-  const [facilityType, setFacilityType] = useState("");
-  const [seenEstimate, setSeenEstimate] = useState(estimate);
-  if (estimate !== seenEstimate) {
-    setSeenEstimate(estimate);
-    if (estimate) setFacilityType(estimate.type);
-  }
-
-  // Changing the facility type by hand makes the attached estimate stale.
-  const estimateApplies = estimate !== null && estimate.type === facilityType;
-
   // After each response, move focus to where the visitor needs to act.
   useEffect(() => {
     if (state.status === "success") {
       successRef.current?.focus();
+      onSent?.();
     } else if (state.status === "error") {
       const firstInvalid = enquiryFields.find((field) => state.fieldErrors[field]);
       if (firstInvalid) {
@@ -115,23 +126,27 @@ export function EnquiryForm({ showPrivacyLink }: { showPrivacyLink: boolean }) {
         if (target instanceof HTMLElement) target.focus();
       }
     }
+    // onSent is a callback from the parent; only a new server answer matters.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [state]);
+
+  const toneClass = tone === "light" ? styles.light : "";
 
   if (state.status === "success") {
     return (
       <div
         ref={successRef}
         tabIndex={-1}
-        className={`${styles.panel} ${styles.success}`}
+        className={`${styles.panel} ${styles.success} ${toneClass}`}
         role="status"
       >
-        <h3>Thanks — your enquiry is in.</h3>
+        <span className={styles.tick} aria-hidden="true" />
+        <h3>Thanks, we&apos;ve got it.</h3>
         <p>
-          We&apos;ve received your details and will be in touch to arrange your
-          site assessment.
+          A member of our team will be in touch within one business day.
         </p>
         <p className={styles.reference}>
-          Reference <strong>{state.reference}</strong>
+          Your reference <strong>{state.reference}</strong>
         </p>
         <p>
           Need a faster response? Call{" "}
@@ -161,6 +176,13 @@ export function EnquiryForm({ showPrivacyLink }: { showPrivacyLink: boolean }) {
         {errors[name]}
       </p>
     ) : null;
+
+  const required = (
+    <>
+      {" "}
+      <span aria-hidden="true">*</span>
+    </>
+  );
 
   return (
     <form
@@ -199,7 +221,10 @@ export function EnquiryForm({ showPrivacyLink }: { showPrivacyLink: boolean }) {
       // the form covers every input.
       onBlur={(event) => {
         const { name, value } = event.target as unknown as HTMLInputElement;
-        if (isEnquiryField(name)) checkField(name, value);
+        // An empty field the visitor merely tabbed through is not an error yet.
+        if (isEnquiryField(name) && (value.trim() !== "" || errors[name])) {
+          checkField(name, value);
+        }
       }}
       // While a field is showing a message, re-check it on every keystroke so
       // the message disappears the moment the value becomes valid.
@@ -207,12 +232,19 @@ export function EnquiryForm({ showPrivacyLink }: { showPrivacyLink: boolean }) {
         const { name, value } = event.target as unknown as HTMLInputElement;
         if (isEnquiryField(name) && errors[name]) checkField(name, value);
       }}
-      className={styles.panel}
+      className={`${styles.panel} ${toneClass}`}
       aria-labelledby={`${id}-title`}
+      aria-describedby={intro ? `${id}-intro` : undefined}
     >
       <h3 id={`${id}-title`} className={styles.title}>
-        Request a site assessment
+        {title}
       </h3>
+      {intro && (
+        <p id={`${id}-intro`} className={styles.intro}>
+          {intro}
+        </p>
+      )}
+      {service && <p className={styles.service}>Service: {service}</p>}
       <p className={styles.hint}>
         Fields marked <span aria-hidden="true">*</span>
         <span className="sr-only">with an asterisk</span> are required.
@@ -225,9 +257,7 @@ export function EnquiryForm({ showPrivacyLink }: { showPrivacyLink: boolean }) {
 
       <div className={styles.row}>
         <div className={styles.field}>
-          <label htmlFor={`${id}-name`}>
-            Full name <span aria-hidden="true">*</span>
-          </label>
+          <label htmlFor={`${id}-name`}>Full name{required}</label>
           <input
             {...field("name")}
             type="text"
@@ -239,38 +269,7 @@ export function EnquiryForm({ showPrivacyLink }: { showPrivacyLink: boolean }) {
           {errorFor("name")}
         </div>
         <div className={styles.field}>
-          <label htmlFor={`${id}-company`}>Company</label>
-          <input
-            {...field("company")}
-            type="text"
-            autoComplete="organization"
-            maxLength={limits.company}
-            defaultValue={values.company}
-          />
-          {errorFor("company")}
-        </div>
-      </div>
-
-      <div className={styles.row}>
-        <div className={styles.field}>
-          <label htmlFor={`${id}-email`}>
-            Email <span aria-hidden="true">*</span>
-          </label>
-          <input
-            {...field("email")}
-            type="email"
-            autoComplete="email"
-            inputMode="email"
-            required
-            maxLength={limits.email}
-            defaultValue={values.email}
-          />
-          {errorFor("email")}
-        </div>
-        <div className={styles.field}>
-          <label htmlFor={`${id}-phone`}>
-            Phone <span aria-hidden="true">*</span>
-          </label>
+          <label htmlFor={`${id}-phone`}>Contact number{required}</label>
           <input
             {...field("phone")}
             type="tel"
@@ -284,66 +283,36 @@ export function EnquiryForm({ showPrivacyLink }: { showPrivacyLink: boolean }) {
         </div>
       </div>
 
-      <div className={styles.row}>
-        <div className={styles.field}>
-          <label htmlFor={`${id}-facilityType`}>
-            Facility type <span aria-hidden="true">*</span>
-          </label>
-          <select
-            {...field("facilityType")}
-            required
-            value={facilityType}
-            onChange={(event) => setFacilityType(event.target.value)}
-          >
-            <option value="" disabled>
-              Select…
-            </option>
-            {facilityTypes.map((type) => (
-              <option key={type.value} value={type.value}>
-                {type.label}
-              </option>
-            ))}
-            <option value="other">Other</option>
-          </select>
-          {errorFor("facilityType")}
-        </div>
-        <div className={styles.field}>
-          <label htmlFor={`${id}-location`}>Site suburb or postcode</label>
-          <input
-            {...field("location")}
-            type="text"
-            maxLength={limits.location}
-            defaultValue={values.location}
-          />
-          {errorFor("location")}
-        </div>
+      <div className={styles.field}>
+        <label htmlFor={`${id}-email`}>Email address{required}</label>
+        <input
+          {...field("email")}
+          type="email"
+          autoComplete="email"
+          inputMode="email"
+          required
+          maxLength={limits.email}
+          defaultValue={values.email}
+        />
+        {errorFor("email")}
       </div>
 
       <div className={styles.field}>
-        <label htmlFor={`${id}-message`}>Anything we should know?</label>
+        <label htmlFor={`${id}-message`}>Your requirement{required}</label>
         <textarea
           {...field("message")}
           rows={4}
+          required
+          minLength={10}
           maxLength={limits.message}
+          placeholder="Site type, size, location and how often you need us"
           defaultValue={values.message}
         />
         {errorFor("message")}
       </div>
 
-      {estimateApplies && (
-        <div className={styles.estimate}>
-          <p>
-            <span className={styles.estimateLabel}>Estimate attached</span>
-            {describeEstimate(estimate)}
-          </p>
-          <button type="button" onClick={() => setEstimate(null)}>
-            Remove
-          </button>
-          {/* Only the inputs are sent; the server recalculates the figures. */}
-          <input type="hidden" name="estimateArea" value={estimate.area} />
-          <input type="hidden" name="estimateFrequency" value={estimate.frequency} />
-        </div>
-      )}
+      <input type="hidden" name="requestType" value={requestType} />
+      {service && <input type="hidden" name="service" value={service} />}
 
       {/* Honeypot: invisible to people, irresistible to form-filling bots. */}
       <div className={styles.hp} aria-hidden="true">
@@ -358,11 +327,11 @@ export function EnquiryForm({ showPrivacyLink }: { showPrivacyLink: boolean }) {
         className="btn btn-primary btn-block"
         aria-disabled={pending}
       >
-        {pending ? "Sending…" : "Request a site assessment"}
+        {pending ? "Sending…" : submitLabel}
       </button>
 
       <p className={styles.privacy}>
-        We use these details only to respond to your enquiry.
+        We&apos;ll only use your details to respond to this enquiry.
         {showPrivacyLink && (
           <>
             {" "}

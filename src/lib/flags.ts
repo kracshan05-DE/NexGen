@@ -2,9 +2,7 @@ import { site } from "@/content/site";
 import {
   partners,
   placeholderPartners,
-  placeholderTeam,
   placeholderTestimonials,
-  team,
   testimonials,
 } from "@/content/social-proof";
 
@@ -25,13 +23,10 @@ function resolve<T>(real: T[], placeholder: T[]): Resolved<T> {
 
 export const resolvedTestimonials = resolve(testimonials, placeholderTestimonials);
 export const resolvedPartners = resolve(partners, placeholderPartners);
-export const resolvedTeam = resolve(team, placeholderTeam);
 
 /** True when any section on the page is showing illustrative content. */
 export const hasPlaceholderContent =
-  resolvedTestimonials.isPlaceholder ||
-  resolvedPartners.isPlaceholder ||
-  resolvedTeam.isPlaceholder;
+  resolvedTestimonials.isPlaceholder || resolvedPartners.isPlaceholder;
 
 /** The privacy page is public only once approved; preview builds can always see the draft. */
 export const privacyPageVisible = site.legal.privacyPolicyApproved || showPlaceholders;

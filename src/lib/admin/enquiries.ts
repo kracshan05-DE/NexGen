@@ -1,7 +1,6 @@
 import "server-only";
 
 import type { SupabaseClient } from "@supabase/supabase-js";
-import type { Estimate } from "@/lib/estimator";
 import { statusValues, type Status, type View } from "./statuses";
 
 /*
@@ -19,13 +18,16 @@ export type Enquiry = {
   received_at: string;
   updated_at: string;
   name: string;
-  company: string | null;
   email: string;
   phone: string;
-  facility_type: string;
-  location: string | null;
   message: string | null;
-  estimate: Estimate | null;
+  /** "quote" or "assessment". Null on enquiries from the first form. */
+  request_type: string | null;
+  service: string | null;
+  /** Only on enquiries from the first form, which asked for these. */
+  company: string | null;
+  facility_type: string | null;
+  location: string | null;
   status: Status;
   notes: string | null;
 };
@@ -37,9 +39,11 @@ export type EnquirySummary = Pick<
   | "received_at"
   | "name"
   | "company"
+  | "phone"
+  | "message"
+  | "request_type"
+  | "service"
   | "facility_type"
-  | "location"
-  | "estimate"
   | "status"
 >;
 
@@ -53,8 +57,8 @@ export type EnquiryEvent = {
 };
 
 const SUMMARY_COLUMNS =
-  "id,reference,received_at,name,company,facility_type,location,estimate,status";
-const DETAIL_COLUMNS = `${SUMMARY_COLUMNS},updated_at,email,phone,message,notes`;
+  "id,reference,received_at,name,company,phone,message,request_type,service,facility_type,status";
+const DETAIL_COLUMNS = `${SUMMARY_COLUMNS},updated_at,email,location,notes`;
 
 /**
  * Turns what someone typed into a safe "contains" pattern.

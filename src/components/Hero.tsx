@@ -1,6 +1,7 @@
 import Image from "next/image";
 import Link from "next/link";
 import fallbackImage from "@/assets/images/service-warehouse-cleaning.jpg";
+import { certifications } from "@/content/certifications";
 import { heroChecks, stats } from "@/content/site";
 import { heroMedia } from "@/lib/hero-media";
 import { Icon } from "./Icon";
@@ -77,7 +78,11 @@ export function Hero() {
             ))}
           </ul>
           <div className={styles.actions}>
-            <Link href="/#contact" className="btn btn-primary">
+            <Link
+              href="/#contact"
+              className="btn btn-primary"
+              data-quote="assessment"
+            >
               Request a site assessment
             </Link>
             <Link href="/#services" className="btn btn-ghost-light">
@@ -85,17 +90,46 @@ export function Hero() {
             </Link>
           </div>
         </div>
+
+        {certifications.length > 0 && (
+          <div className={styles.certs}>
+            <p className={styles.certsLabel} id="hero-certs">
+              Licensed &amp; certified
+            </p>
+            <ul aria-labelledby="hero-certs">
+              {certifications.map((cert) => (
+                <li key={cert.name}>
+                  <Image
+                    src={cert.logo}
+                    alt={cert.name}
+                    style={{ height: cert.height, width: "auto" }}
+                    sizes="160px"
+                  />
+                </li>
+              ))}
+            </ul>
+          </div>
+        )}
       </div>
 
-      <dl className={styles.stats}>
-        {stats.map((stat) => (
-          <div key={stat.label} className={styles.stat}>
-            {/* <dt> must precede <dd> in the DOM; CSS shows the number on top. */}
-            <dt className={styles.lbl}>{stat.label}</dt>
-            <dd className={styles.num}>{stat.value}</dd>
-          </div>
-        ))}
-      </dl>
+      <div className={styles.statsBar}>
+        <dl className={styles.stats}>
+          {stats.map((stat) => (
+            <div key={stat.label} className={styles.stat}>
+              {/* <dt> must precede <dd> in the DOM; CSS shows the number first. */}
+              <dt className={styles.lbl}>{stat.label}</dt>
+              <dd className={styles.num}>
+                <span className={styles.statIcon} aria-hidden="true">
+                  <Icon name={stat.icon} strokeWidth={1.7} />
+                </span>
+                {stat.value}
+                {stat.suffix && <span className={styles.suffix}>{stat.suffix}</span>}
+              </dd>
+              <dd className={styles.detail}>{stat.detail}</dd>
+            </div>
+          ))}
+        </dl>
+      </div>
     </section>
   );
 }

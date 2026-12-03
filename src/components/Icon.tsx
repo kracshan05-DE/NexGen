@@ -127,6 +127,27 @@ const paths = {
     </>
   ),
   peak: <path d="M3 20 9 8l4 7 3-5 5 10Z" />,
+
+  // hero figures
+  calendar: (
+    <>
+      <rect x="3" y="5" width="18" height="16" rx="2" />
+      <path d="M16 3v4M8 3v4M3 10h18M8 14h2M14 14h2M8 17h2" />
+    </>
+  ),
+  layers: (
+    <>
+      <path d="m12 3 9 5-9 5-9-5 9-5Z" />
+      <path d="m3 13 9 5 9-5" />
+    </>
+  ),
+
+  // UI
+  arrowRight: <path d="M5 12h14M13 6l6 6-6 6" />,
+  close: <path d="M6 6l12 12M18 6 6 18" />,
+  chevronLeft: <path d="m15 18-6-6 6-6" />,
+  chevronRight: <path d="m9 18 6-6-6-6" />,
+  expand: <path d="M15 3h6v6M9 21H3v-6M21 3l-7 7M3 21l7-7" />,
 } satisfies Record<string, ReactNode>;
 
 export type IconName = keyof typeof paths;

@@ -1,4 +1,4 @@
-import { describeEstimate, facilityLabel, formatRange } from "@/lib/estimator";
+import { requestTypeLabels } from "@/lib/enquiry";
 import type { Lead, LeadSink } from "./types";
 
 const RESEND_ENDPOINT = "https://api.resend.com/emails";
@@ -19,22 +19,16 @@ function singleLine(value: string): string {
 }
 
 function rows(lead: Lead): [string, string][] {
-  const out: [string, string][] = [
+  return [
+    ["Request", requestTypeLabels[lead.requestType]],
+    ["Service", lead.service ?? "Not specified"],
     ["Name", lead.name],
-    ["Company", lead.company || "—"],
-    ["Email", lead.email],
     ["Phone", lead.phone],
-    ["Facility type", facilityLabel(lead.facilityType)],
-    ["Site location", lead.location || "—"],
+    ["Email", lead.email],
+    ["Requirement", lead.message],
+    ["Reference", lead.reference],
+    ["Received (UTC)", lead.receivedAt],
   ];
-  if (lead.estimate) {
-    out.push(["Estimator inputs", describeEstimate(lead.estimate)]);
-    out.push(["Estimated monthly range", formatRange(lead.estimate.monthly)]);
-  }
-  out.push(["Message", lead.message || "—"]);
-  out.push(["Reference", lead.reference]);
-  out.push(["Received (UTC)", lead.receivedAt]);
-  return out;
 }
 
 export function buildLeadEmail(lead: Lead): {
@@ -42,8 +36,10 @@ export function buildLeadEmail(lead: Lead): {
   text: string;
   html: string;
 } {
-  const who = lead.company ? `${lead.name} (${lead.company})` : lead.name;
-  const subject = singleLine(`Website enquiry: ${who} [${lead.reference}]`);
+  const what = lead.service
+    ? `${requestTypeLabels[lead.requestType]}: ${lead.service}`
+    : requestTypeLabels[lead.requestType];
+  const subject = singleLine(`${what} from ${lead.name} [${lead.reference}]`);
   const data = rows(lead);
 
   const text = data.map(([k, v]) => `${k}: ${v}`).join("\n");

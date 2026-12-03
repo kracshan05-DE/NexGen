@@ -1,13 +1,10 @@
 import { describe, expect, it } from "vitest";
-import { cleanEnquiry, validateEnquiry, validateField } from "./enquiry";
+import { cleanEnquiry, parseRequestType, validateEnquiry, validateField } from "./enquiry";
 
 const valid = {
   name: "Alex Nguyen",
-  company: "Harbour Logistics",
-  email: "alex@example.com.au",
   phone: "0412 345 678",
-  facilityType: "warehouse",
-  location: "Botany 2019",
+  email: "alex@example.com.au",
   message: "Two sites, after-hours access only.",
 };
 
@@ -17,17 +14,11 @@ describe("validateEnquiry", () => {
     expect(result.ok).toBe(true);
   });
 
-  it("trims whitespace and allows the optional fields to be empty", () => {
-    const result = validateEnquiry({
-      ...valid,
-      name: "  Alex Nguyen  ",
-      company: "",
-      location: "   ",
-      message: "",
-    });
+  it("trims whitespace", () => {
+    const result = validateEnquiry({ ...valid, name: "  Alex Nguyen  ", message: "  Two sites, after hours.  " });
     expect(result.ok).toBe(true);
     if (!result.ok) return;
-    expect(result.data).toMatchObject({ name: "Alex Nguyen", company: "", location: "", message: "" });
+    expect(result.data).toEqual({ ...valid, message: "Two sites, after hours." });
   });
 
   it("treats missing fields as empty, so a hand-built request cannot skip a rule", () => {
@@ -36,9 +27,9 @@ describe("validateEnquiry", () => {
     if (result.ok) return;
     expect(result.errors).toEqual({
       name: "Enter your full name",
+      phone: "Enter a contact number",
       email: "Enter your email address",
-      phone: "Enter a phone number",
-      facilityType: "Choose a facility type",
+      message: "Tell us a little about what you need",
     });
   });
 
@@ -46,7 +37,7 @@ describe("validateEnquiry", () => {
     const result = validateEnquiry({ ...valid, name: "", email: "nope", phone: "1" });
     expect(result.ok).toBe(false);
     if (result.ok) return;
-    expect(Object.keys(result.errors)).toEqual(["name", "email", "phone"]);
+    expect(Object.keys(result.errors)).toEqual(["name", "phone", "email"]);
   });
 
   it("normalises line breaks in the message", () => {
@@ -94,25 +85,28 @@ describe("phone", () => {
   );
 
   it("explains the problem in plain words", () => {
-    expect(validateField("phone", "call me")).toBe("Use digits only: 0412 345 678");
-    expect(validateField("phone", "12345")).toBe("Enter a full phone number");
+    expect(validateField("phone", "call me")).toBe("Use digits only, like 0412 345 678");
+    expect(validateField("phone", "12345")).toBe("Enter a full phone number, like 0412 345 678");
   });
 });
 
-describe("other fields", () => {
-  it("requires a known facility type", () => {
-    expect(validateField("facilityType", "warehouse")).toBeNull();
-    expect(validateField("facilityType", "other")).toBeNull();
-    expect(validateField("facilityType", "")).toBe("Choose a facility type");
-    expect(validateField("facilityType", "castle")).toBe("Choose a facility type");
-  });
-
-  it("caps the length of optional fields", () => {
-    expect(validateField("company", "x".repeat(120))).toBeNull();
-    expect(validateField("company", "x".repeat(121))).not.toBeNull();
-    expect(validateField("location", "x".repeat(121))).not.toBeNull();
+describe("requirement", () => {
+  it("asks for enough detail to prepare a quote", () => {
+    expect(validateField("message", "")).toBe("Tell us a little about what you need");
+    expect(validateField("message", "Clean it")).toBe("Add a little more detail, so we can prepare");
+    expect(validateField("message", "Weekly office clean")).toBeNull();
     expect(validateField("message", "x".repeat(2000))).toBeNull();
-    expect(validateField("message", "x".repeat(2001))).toBe("Keep your message under 2,000 characters");
+    expect(validateField("message", "x".repeat(2001))).toBe("Keep it under 2,000 characters");
+  });
+});
+
+describe("parseRequestType", () => {
+  it("keeps known values and falls back to a quote request", () => {
+    expect(parseRequestType("assessment")).toBe("assessment");
+    expect(parseRequestType("quote")).toBe("quote");
+    expect(parseRequestType("")).toBe("quote");
+    expect(parseRequestType("<script>")).toBe("quote");
+    expect(parseRequestType(null)).toBe("quote");
   });
 });
 
@@ -120,11 +114,8 @@ describe("cleanEnquiry", () => {
   it("returns every field as a trimmed string", () => {
     expect(cleanEnquiry({ name: "  A  " })).toEqual({
       name: "A",
-      company: "",
-      email: "",
       phone: "",
-      facilityType: "",
-      location: "",
+      email: "",
       message: "",
     });
   });

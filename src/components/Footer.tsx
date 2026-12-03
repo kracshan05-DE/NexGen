@@ -34,6 +34,22 @@ export function Footer({ items }: { items: NavItem[] }) {
               />
             </Link>
             <p>{site.summary}</p>
+            <ul className={styles.contact}>
+              <li>
+                <a href={site.phone.href}>
+                  <Icon name="phone" strokeWidth={1.8} />
+                  <span className="sr-only">Call </span>
+                  {site.phone.display}
+                </a>
+              </li>
+              <li>
+                <a href={`mailto:${site.email}`}>
+                  <Icon name="mail" strokeWidth={1.8} />
+                  <span className="sr-only">Email </span>
+                  {site.email}
+                </a>
+              </li>
+            </ul>
             {activeSocials.length > 0 && (
               <ul className={styles.social}>
                 {activeSocials.map((social) => (
@@ -81,7 +97,7 @@ export function Footer({ items }: { items: NavItem[] }) {
                 Book a free site assessment and get a fixed-scope, fixed-fee
                 quote within 48 hours.
               </p>
-              <Link href="/#contact" className="btn btn-dark btn-block">
+              <Link href="/#contact" className="btn btn-dark btn-block" data-quote="quote">
                 Request a quote
               </Link>
             </div>

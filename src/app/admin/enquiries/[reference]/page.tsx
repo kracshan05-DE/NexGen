@@ -14,7 +14,7 @@ import {
 import { formatDateTime } from "@/lib/admin/format";
 import { requireAdmin } from "@/lib/admin/session";
 import { statusLabel } from "@/lib/admin/statuses";
-import { facilityLabel, formatRange, frequencyLabel } from "@/lib/estimator";
+import { facilityLabel, requestLabel } from "@/lib/admin/labels";
 import { isAdminConfigured } from "@/lib/supabase/config";
 import styles from "../../admin.module.css";
 
@@ -46,7 +46,6 @@ export default async function EnquiryPage({
   const history = await getEnquiryHistory(supabase, enquiry.id);
 
   const replySubject = encodeURIComponent(`Your enquiry to Nexgen Facility Management [${enquiry.reference}]`);
-  const estimate = enquiry.estimate;
 
   return (
     <AdminShell email={user.email ?? ""}>
@@ -98,52 +97,37 @@ export default async function EnquiryPage({
                 <dd>{enquiry.phone}</dd>
               </div>
               <div>
-                <dt>Facility type</dt>
-                <dd>{facilityLabel(enquiry.facility_type)}</dd>
+                <dt>Request</dt>
+                <dd>{requestLabel(enquiry.request_type)}</dd>
               </div>
               <div>
-                <dt>Site suburb or postcode</dt>
-                <dd>{enquiry.location ?? <span className={styles.none}>Not given</span>}</dd>
+                <dt>Service</dt>
+                <dd>{enquiry.service ?? <span className={styles.none}>Not specified</span>}</dd>
               </div>
+              {/* Asked only by the first version of the form. */}
+              {enquiry.facility_type && (
+                <div>
+                  <dt>Facility type</dt>
+                  <dd>{facilityLabel(enquiry.facility_type)}</dd>
+                </div>
+              )}
+              {enquiry.location && (
+                <div>
+                  <dt>Site suburb or postcode</dt>
+                  <dd>{enquiry.location}</dd>
+                </div>
+              )}
             </dl>
           </section>
 
           <section className={styles.panel} aria-labelledby="message-heading">
-            <h2 id="message-heading">Message</h2>
+            <h2 id="message-heading">Requirement</h2>
             {enquiry.message ? (
               <p className={styles.message}>{enquiry.message}</p>
             ) : (
               <p className={styles.none}>No message was written.</p>
             )}
           </section>
-
-          {estimate && (
-            <section className={styles.panel} aria-labelledby="estimate-heading">
-              <h2 id="estimate-heading">Estimate they saw on the website</h2>
-              <dl className={styles.facts}>
-                <div>
-                  <dt>Floor area</dt>
-                  <dd>{estimate.area.toLocaleString("en-AU")} sqm</dd>
-                </div>
-                <div>
-                  <dt>Service frequency</dt>
-                  <dd>{frequencyLabel(estimate.frequency)}</dd>
-                </div>
-                <div>
-                  <dt>Per visit</dt>
-                  <dd>{formatRange(estimate.perVisit)}</dd>
-                </div>
-                <div>
-                  <dt>Per month</dt>
-                  <dd>{formatRange(estimate.monthly)}</dd>
-                </div>
-              </dl>
-              <p className={styles.hint}>
-                Indicative only. This is the range the website calculator showed
-                them, not a quote.
-              </p>
-            </section>
-          )}
 
           <section className={styles.panel} aria-labelledby="history-heading">
             <h2 id="history-heading">History</h2>

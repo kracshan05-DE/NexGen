@@ -451,7 +451,7 @@
 .ledgerHead,
 .row {
   display: grid;
-  grid-template-columns: 150px minmax(0, 1.5fr) minmax(0, 1.3fr) 170px 130px;
+  grid-template-columns: 140px minmax(0, 1.1fr) minmax(0, 1.2fr) minmax(0, 1.6fr) 130px;
   gap: 20px;
   align-items: center;
   padding: 0 20px;
@@ -523,14 +523,18 @@
   overflow-wrap: anywhere;
 }
 
-.cellNumber {
-  text-align: right;
-  /* Columns of figures line up digit under digit. */
-  font-variant-numeric: tabular-nums;
-}
-
-.cellLabel {
-  display: none;
+/* A two-line preview of what they asked for. */
+.cellMessage {
+  min-width: 0;
+  font-size: 13.5px;
+  line-height: 1.45;
+  color: var(--ink-soft);
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  line-clamp: 2;
+  overflow: hidden;
+  overflow-wrap: anywhere;
 }
 
 @media (max-width: 900px) {
@@ -544,7 +548,7 @@
       "from status"
       "from date"
       "facility facility"
-      "number number";
+      "message message";
     gap: 4px 16px;
     padding: 16px;
     align-items: start;
@@ -580,20 +584,13 @@
     content: ", ";
   }
 
-  .cellNumber {
-    grid-area: number;
-    text-align: left;
-    font-size: 13.5px;
+  .cellMessage {
+    grid-area: message;
+    margin-top: 2px;
   }
 
-  /* No estimate: drop the line instead of printing "None" on every card. */
-  .cellNumber:has(.none) {
+  .cellMessage:has(.none) {
     display: none;
-  }
-
-  .cellLabel {
-    display: inline;
-    color: var(--ink-soft);
   }
 }
 

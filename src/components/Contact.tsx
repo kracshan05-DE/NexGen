@@ -42,7 +42,13 @@ export function Contact() {
             </li>
           </ul>
         </div>
-        <EnquiryForm showPrivacyLink={privacyPageVisible} />
+        <EnquiryForm
+          title="Request a site assessment"
+          intro="Tell us about your facility. We'll come back with a scoped plan and a fixed-fee quote within 48 hours."
+          submitLabel="Send request"
+          requestType="assessment"
+          showPrivacyLink={privacyPageVisible}
+        />
       </div>
     </section>
   );

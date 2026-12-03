@@ -45,10 +45,9 @@ export default function PrivacyPage() {
           <h2>What we collect</h2>
           <p>
             We collect only what you choose to send us through the enquiry form:
-            your name, company, email address, phone number, facility type, site
-            suburb or postcode, and any message you write. If you use the cost
-            estimator before enquiring, the floor area and service frequency you
-            entered are sent with your enquiry.
+            your name, contact number, email address and the requirement you
+            describe. If you open the form from a particular service, the name of
+            that service is sent with your enquiry.
           </p>
 
           <h2>How we use it</h2>

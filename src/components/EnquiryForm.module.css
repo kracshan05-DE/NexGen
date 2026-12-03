@@ -13,8 +13,26 @@
   line-height: 1.25;
 }
 
+.intro {
+  margin-top: 8px;
+  font-size: 14.5px;
+  line-height: 1.55;
+  color: rgba(255, 255, 255, 0.78);
+}
+
+.service {
+  display: inline-block;
+  margin-top: 12px;
+  padding: 5px 10px;
+  font-family: var(--font-mono);
+  font-size: 12px;
+  color: var(--ink);
+  background: var(--amber);
+  border-radius: 2px;
+}
+
 .hint {
-  margin: 6px 0 22px;
+  margin: 10px 0 20px;
   font-size: 12.5px;
   color: rgba(255, 255, 255, 0.62);
 }
@@ -98,40 +116,6 @@
   border-radius: var(--radius);
 }
 
-.estimate {
-  display: flex;
-  align-items: flex-start;
-  justify-content: space-between;
-  gap: 16px;
-  margin-bottom: 18px;
-  padding: 12px 14px;
-  font-size: 13.5px;
-  line-height: 1.5;
-  color: rgba(255, 255, 255, 0.88);
-  background: rgba(242, 167, 60, 0.1);
-  border: 1px solid rgba(242, 167, 60, 0.45);
-  border-radius: var(--radius);
-}
-
-.estimateLabel {
-  display: block;
-  font-family: var(--font-mono);
-  font-size: 11px;
-  color: var(--amber);
-  margin-bottom: 2px;
-}
-
-.estimate button {
-  flex: none;
-  background: none;
-  border: none;
-  padding: 4px 0;
-  font-size: 13px;
-  color: #fff;
-  text-decoration: underline;
-  cursor: pointer;
-}
-
 .hp {
   position: absolute;
   left: -9999px;
@@ -170,6 +154,26 @@
   margin-bottom: 12px;
 }
 
+.tick {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  margin-bottom: 16px;
+  border-radius: 50%;
+  background: rgba(242, 167, 60, 0.16);
+}
+
+.tick::after {
+  content: "";
+  width: 14px;
+  height: 8px;
+  margin-top: -4px;
+  border-left: 2.5px solid var(--amber);
+  border-bottom: 2.5px solid var(--amber);
+  transform: rotate(-45deg);
+}
+
 .success .reference {
   font-family: var(--font-mono);
   font-size: 14px;
@@ -184,5 +188,89 @@
   .row {
     grid-template-columns: 1fr;
     gap: 0;
+  }
+}
+
+/* ---- light tone: the quote pop-up ---- */
+.light {
+  background: #fff;
+  border: none;
+  clip-path: none;
+  padding: 0;
+  color: var(--ink);
+}
+
+.light .title,
+.light.success h3 {
+  color: var(--ink);
+  font-size: 24px;
+}
+
+.light .intro,
+.light .hint,
+.light .privacy,
+.light.success p {
+  color: var(--ink-soft);
+}
+
+.light .field label {
+  color: var(--ink-soft);
+}
+
+.light .field input,
+.light .field textarea {
+  background: #fff;
+  color: var(--ink);
+  border-color: rgba(18, 22, 28, 0.24);
+}
+
+.light .field input:focus-visible,
+.light .field textarea:focus-visible {
+  outline-color: var(--accent);
+  border-color: var(--accent);
+}
+
+.light .field [aria-invalid="true"] {
+  border-color: var(--danger);
+}
+
+.light .error {
+  color: var(--danger);
+}
+
+.light .formError {
+  color: var(--danger);
+  background: #fef3f2;
+  border-color: var(--danger);
+}
+
+.light .privacy a,
+.light.success a {
+  color: var(--accent);
+}
+
+.light.success .reference {
+  color: var(--amber-text);
+}
+
+.light .tick {
+  background: #fff4e5;
+}
+
+.light .tick::after {
+  border-color: var(--amber-deep);
+}
+
+.field textarea::placeholder {
+  color: rgba(255, 255, 255, 0.45);
+}
+
+.light .field textarea::placeholder {
+  color: var(--ink-faint);
+}
+
+@media (max-width: 520px) {
+  .light {
+    padding: 0;
   }
 }

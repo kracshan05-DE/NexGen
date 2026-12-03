@@ -2,15 +2,16 @@
 
 import { headers } from "next/headers";
 import { randomBytes } from "node:crypto";
+import { services } from "@/content/services";
 import { site } from "@/content/site";
 import {
   HONEYPOT_FIELD,
   enquiryFields,
+  parseRequestType,
   validateEnquiry,
   type EnquiryState,
   type EnquiryValues,
 } from "@/lib/enquiry";
-import { calculateEstimate } from "@/lib/estimator";
 import { deliverLead } from "@/lib/leads/deliver";
 import type { Lead } from "@/lib/leads/types";
 import { rateLimit } from "@/lib/rate-limit";
@@ -82,19 +83,19 @@ export async function submitEnquiry(
     };
   }
 
-  // 4. Recompute the estimate from its inputs. The price is derived here, on
-  //    the server, so a tampered form cannot put a made-up figure in the lead.
-  const estimate = calculateEstimate({
-    area: Number(text(formData, "estimateArea")),
-    type: parsed.data.facilityType,
-    frequency: text(formData, "estimateFrequency"),
-  });
+  // 4. The two values the page sets (not typed by the visitor). Anything
+  //    unexpected is corrected, never stored as sent.
+  const requestedService = text(formData, "service");
+  const service = services.some((item) => item.title === requestedService)
+    ? requestedService
+    : null;
 
   const lead: Lead = {
     ...parsed.data,
+    requestType: parseRequestType(text(formData, "requestType")),
+    service,
     reference: createReference(),
     receivedAt: new Date().toISOString(),
-    estimate,
   };
 
   // 5. Deliver.

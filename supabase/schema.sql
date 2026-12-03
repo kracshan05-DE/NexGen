@@ -24,13 +24,13 @@ create table if not exists public.enquiries (
   reference     text        not null unique,
   received_at   timestamptz not null default now(),
   name          text        not null,
-  company       text,
   email         text        not null,
   phone         text        not null,
-  facility_type text        not null,
-  location      text,
   message       text,
-  -- Present when the visitor used the estimator; recalculated on the server.
+  -- Asked only by the first version of the form; kept for older enquiries.
+  company       text,
+  facility_type text,
+  location      text,
   estimate      jsonb,
   status        text        not null default 'new'
                 check (status in ('new', 'contacted', 'quoted', 'won', 'lost', 'spam'))
@@ -43,15 +43,43 @@ alter table public.enquiries
 alter table public.enquiries
   add column if not exists updated_at timestamptz not null default now();
 
+-- The current form (name, phone, email, requirement) also records what the
+-- visitor clicked: a quote request or a site assessment, and the service
+-- card they started from, if any. Older rows leave these empty.
+alter table public.enquiries
+  add column if not exists request_type text
+  check (request_type in ('quote', 'assessment'));
+
+alter table public.enquiries
+  add column if not exists service text check (char_length(service) <= 120);
+
+-- The first form required a facility type; the current one does not ask.
+alter table public.enquiries alter column facility_type drop not null;
+
 -- One lower-cased column holding everything the dashboard search looks at.
 -- The database keeps it up to date; the app searches a single column.
-alter table public.enquiries
-  add column if not exists search_text text generated always as (
-    lower(
-      name || ' ' || coalesce(company, '') || ' ' || email || ' ' || phone
-      || ' ' || reference || ' ' || coalesce(location, '')
-    )
-  ) stored;
+-- Rebuilt only if it is missing or predates the service column.
+do $$
+begin
+  if not exists (
+    select 1 from information_schema.columns
+    where table_schema = 'public'
+      and table_name = 'enquiries'
+      and column_name = 'search_text'
+      and generation_expression like '%service%'
+  ) then
+    alter table public.enquiries drop column if exists search_text;
+    alter table public.enquiries
+      add column search_text text generated always as (
+        lower(
+          name || ' ' || email || ' ' || phone || ' ' || reference
+          || ' ' || coalesce(service, '') || ' ' || coalesce(company, '')
+          || ' ' || coalesce(location, '')
+        )
+      ) stored;
+  end if;
+end
+$$;
 
 create index if not exists enquiries_received_at_idx
   on public.enquiries (received_at desc);

@@ -21,7 +21,7 @@ export function Industries() {
             accordingly.
           </p>
         </div>
-        <ul className={styles.grid}>
+        <ul className={styles.grid} data-reveal>
           {industries.map((industry) => (
             <li key={industry.title} className={styles.card}>
               <Icon name={industry.icon} className={styles.icon} />

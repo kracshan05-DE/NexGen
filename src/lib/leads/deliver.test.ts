@@ -1,5 +1,4 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { calculateEstimate } from "@/lib/estimator";
 import { createDatabaseSink } from "./database";
 import { configuredSinks, deliverLead } from "./deliver";
 import { buildLeadEmail, createEmailSink } from "./email";
@@ -9,13 +8,11 @@ const lead: Lead = {
   reference: "NX-TEST01",
   receivedAt: "2026-10-05T00:00:00.000Z",
   name: "Alex Nguyen",
-  company: "Harbour Logistics",
   email: "alex@example.com.au",
   phone: "0412 345 678",
-  facilityType: "warehouse",
-  location: "Botany 2019",
-  message: "After-hours access only.",
-  estimate: calculateEstimate({ area: 2000, type: "warehouse", frequency: "weekly" }),
+  message: "Two warehouses, after-hours access only.",
+  requestType: "quote",
+  service: "Warehouse & industrial cleaning",
 };
 
 const ok = (name: LeadSink["name"]): LeadSink => ({ name, send: async () => {} });
@@ -48,6 +45,17 @@ describe("configuredSinks", () => {
       SUPABASE_SECRET_KEY: "s",
     });
     expect(both.map((sink) => sink.name)).toEqual(["email", "database"]);
+  });
+
+  it("sends to the published sales address when no inbox is named", async () => {
+    const fetchMock = vi.fn().mockResolvedValue(new Response("{}", { status: 200 }));
+    vi.stubGlobal("fetch", fetchMock);
+    const [email] = configuredSinks({ RESEND_API_KEY: "k", ENQUIRY_FROM_EMAIL: "Site <site@b.c>" });
+    expect(email.name).toBe("email");
+    await email.send(lead);
+    expect(JSON.parse(fetchMock.mock.calls[0][1].body).to).toEqual([
+      "sales@nexgen-facilities.com",
+    ]);
   });
 });
 
@@ -106,10 +114,15 @@ describe("lead email", () => {
     expect(subject).toContain("[NX-TEST01]");
   });
 
-  it("includes the server-calculated estimate", () => {
-    const { text } = buildLeadEmail(lead);
-    expect(text).toContain("2,000 sqm · Warehouse & industrial · Weekly · $280 – $380 per visit");
-    expect(text).toContain("Estimated monthly range: $1,204 – $1,634");
+  it("names the request and service in the subject and body", () => {
+    const { subject, text } = buildLeadEmail(lead);
+    expect(subject).toBe(
+      "Quote request: Warehouse & industrial cleaning from Alex Nguyen [NX-TEST01]",
+    );
+    expect(text).toContain("Requirement: Two warehouses, after-hours access only.");
+    const general = buildLeadEmail({ ...lead, requestType: "assessment", service: null });
+    expect(general.subject).toBe("Site assessment from Alex Nguyen [NX-TEST01]");
+    expect(general.text).toContain("Service: Not specified");
   });
 
   it("posts to Resend with the prospect as reply-to", async () => {
@@ -139,27 +152,28 @@ describe("lead email", () => {
 });
 
 describe("database sink", () => {
-  it("inserts a row with snake_case columns and nulls for blanks", async () => {
+  it("inserts a row with snake_case columns", async () => {
     const fetchMock = vi.fn().mockResolvedValue(new Response(null, { status: 201 }));
     vi.stubGlobal("fetch", fetchMock);
 
     await createDatabaseSink({ url: "https://x.supabase.co/", secretKey: "secret" }).send({
       ...lead,
-      company: "",
-      message: "",
+      service: null,
     });
 
     const [url, init] = fetchMock.mock.calls[0];
     expect(url).toBe("https://x.supabase.co/rest/v1/enquiries");
     expect(init.headers.apikey).toBe("secret");
-    const row = JSON.parse(init.body);
-    expect(row).toMatchObject({
+    expect(JSON.parse(init.body)).toEqual({
       reference: "NX-TEST01",
-      facility_type: "warehouse",
-      company: null,
-      message: null,
+      received_at: "2026-10-05T00:00:00.000Z",
+      name: "Alex Nguyen",
+      email: "alex@example.com.au",
+      phone: "0412 345 678",
+      message: "Two warehouses, after-hours access only.",
+      request_type: "quote",
+      service: null,
     });
-    expect(row.estimate.perVisit).toEqual({ low: 280, high: 380 });
   });
 
   it("throws when Supabase rejects the insert", async () => {

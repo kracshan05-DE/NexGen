@@ -13,13 +13,13 @@ import styles from "./Faq.module.css";
  */
 export function Faq() {
   return (
-    <section className="section" id="faq" aria-labelledby="faq-title">
+    <section className={`section ${styles.section}`} id="faq" aria-labelledby="faq-title">
       <div className="wrap">
         <div className="head">
           <p className="tag">Common questions</p>
           <h2 id="faq-title">Frequently asked questions</h2>
         </div>
-        <div className={styles.list}>
+        <div className={styles.list} data-reveal>
           {faqs.map((faq) => (
             <details key={faq.question} name="faq" className={styles.item}>
               <summary className={styles.question}>

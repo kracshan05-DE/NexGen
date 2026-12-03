@@ -152,7 +152,12 @@ export function Header({ items }: { items: NavItem[] }) {
               </Link>
             )}
 
-            <Link href="/#contact" className="btn btn-primary" onClick={close}>
+            <Link
+              href="/#contact"
+              className="btn btn-primary"
+              onClick={close}
+              data-quote="quote"
+            >
               Request a quote
             </Link>
           </div>
