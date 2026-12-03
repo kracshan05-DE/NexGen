@@ -1,3 +1,10 @@
+.section {
+  background:
+    radial-gradient(50% 45% at 100% 10%, rgba(27, 79, 219, 0.06), transparent 70%),
+    radial-gradient(40% 40% at 0% 90%, rgba(242, 167, 60, 0.08), transparent 70%),
+    #fff;
+}
+
 .list {
   border-top: 1px solid var(--line);
   max-width: 760px;

@@ -11,7 +11,7 @@ import {
 import { formatDateTime, formatReceived } from "@/lib/admin/format";
 import { requireAdmin } from "@/lib/admin/session";
 import { parseView, pipeline, statusLabel, type View } from "@/lib/admin/statuses";
-import { facilityLabel, formatRange } from "@/lib/estimator";
+import { requestSummary } from "@/lib/admin/labels";
 import { isAdminConfigured } from "@/lib/supabase/config";
 import styles from "../admin.module.css";
 
@@ -125,7 +125,7 @@ export default async function DashboardPage({
           type="search"
           name="q"
           defaultValue={query}
-          placeholder="Search by name, company, email, phone, suburb or reference"
+          placeholder="Search by name, email, phone, service or reference"
           maxLength={80}
         />
         <button type="submit" className="btn btn-dark">
@@ -180,12 +180,14 @@ export default async function DashboardPage({
             <div className={styles.ledgerHead} aria-hidden="true">
               <span>Received</span>
               <span>From</span>
-              <span>Facility</span>
-              <span>Estimate per month</span>
+              <span>Request</span>
+              <span>Requirement</span>
               <span>Status</span>
             </div>
             <ol aria-label={`${view === "all" ? "All" : statusLabel(view)} enquiries, newest first`}>
-              {rows.map((row) => (
+              {rows.map((row) => {
+                const request = requestSummary(row);
+                return (
                 <li key={row.id}>
                   <Link
                     href={`/admin/enquiries/${row.reference}`}
@@ -200,26 +202,22 @@ export default async function DashboardPage({
                     </time>
                     <span className={styles.cellFrom}>
                       <span className={styles.name}>{row.name}</span>
-                      {row.company && <span className={styles.sub}>{row.company}</span>}
+                      <span className={styles.sub}>{row.company ?? row.phone}</span>
                     </span>
                     <span className={styles.cellFacility}>
-                      {facilityLabel(row.facility_type)}
-                      {row.location && <span className={styles.sub}>{row.location}</span>}
+                      {request.label}
+                      {request.detail && <span className={styles.sub}>{request.detail}</span>}
                     </span>
-                    <span className={styles.cellNumber}>
-                      <span className={styles.cellLabel}>Estimate per month </span>
-                      {row.estimate ? (
-                        formatRange(row.estimate.monthly)
-                      ) : (
-                        <span className={styles.none}>None</span>
-                      )}
+                    <span className={styles.cellMessage}>
+                      {row.message || <span className={styles.none}>No details given</span>}
                     </span>
                     <span className={styles.cellStatus}>
                       <StatusBadge status={row.status} />
                     </span>
                   </Link>
                 </li>
-              ))}
+                );
+              })}
             </ol>
           </div>
 

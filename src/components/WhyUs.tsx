@@ -18,7 +18,7 @@ export function WhyUs() {
             scope, a named contact and a paper trail for every visit.
           </p>
         </div>
-        <ul className={styles.grid}>
+        <ul className={styles.grid} data-reveal>
           {whyUs.map((reason) => (
             <li key={reason.title} className={styles.card}>
               <Icon name={reason.icon} className={styles.icon} />

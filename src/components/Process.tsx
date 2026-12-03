@@ -3,7 +3,7 @@ import styles from "./Process.module.css";
 
 export function Process() {
   return (
-    <section className="section" id="process" aria-labelledby="process-title">
+    <section className={`section ${styles.section}`} id="process" aria-labelledby="process-title">
       <div className="wrap">
         <div className="head">
           <p className="tag">How we work</p>
@@ -16,7 +16,7 @@ export function Process() {
             facility contract.
           </p>
         </div>
-        <ol className={styles.list}>
+        <ol className={styles.list} data-reveal>
           {processStages.map((stage, index) => (
             <li key={stage.title} className={styles.item}>
               <p className={styles.step}>

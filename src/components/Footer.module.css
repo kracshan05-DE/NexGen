@@ -127,3 +127,30 @@
     grid-template-columns: 1fr;
   }
 }
+
+.contact {
+  display: grid;
+  gap: 10px;
+  margin-top: 18px;
+}
+
+.contact a {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 14.5px;
+  font-weight: 500;
+  color: var(--ink);
+  overflow-wrap: anywhere;
+}
+
+.contact a:hover {
+  color: var(--accent);
+}
+
+.contact svg {
+  width: 16px;
+  height: 16px;
+  flex: none;
+  color: var(--accent);
+}

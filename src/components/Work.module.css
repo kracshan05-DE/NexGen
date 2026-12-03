@@ -1,0 +1,329 @@
+.section {
+  position: relative;
+  background:
+    radial-gradient(120% 80% at 85% 0%, rgba(242, 167, 60, 0.14), transparent 55%),
+    linear-gradient(180deg, #1a1712 0%, #0e1420 100%);
+  overflow: hidden;
+}
+
+.head h2 {
+  color: #fff;
+  font-size: clamp(30px, 4vw, 46px);
+}
+
+.head p:not(:global(.tag)) {
+  color: rgba(255, 255, 255, 0.72);
+}
+
+.head :global(.tag) {
+  color: var(--amber);
+  text-transform: uppercase;
+  letter-spacing: 0.12em;
+  font-size: 12px;
+}
+
+.head::after {
+  content: "";
+  display: block;
+  width: 44px;
+  height: 3px;
+  margin-top: 26px;
+  background: var(--amber);
+}
+
+.hl {
+  color: var(--amber);
+}
+
+/* ---- grid ---- */
+.grid {
+  display: grid;
+  grid-template-columns: 2fr 1fr 1fr;
+  grid-auto-rows: 230px;
+  gap: 10px;
+}
+
+/*
+ * Desktop layout for seven photos:
+ *   [ 1 1 ][ 2 ][ 3 ]
+ *   [ 1 1 ][ 2 ][ 4 ]
+ *   [ 5 5 ][ 6 ][ 7 ]
+ */
+.item:nth-child(1),
+.item:nth-child(2) {
+  grid-row: span 2;
+}
+
+@media (max-width: 760px) {
+  .grid {
+    grid-template-columns: 1fr 1fr;
+    grid-auto-rows: 200px;
+    gap: 8px;
+  }
+
+  .item:nth-child(1) {
+    grid-column: span 2;
+    grid-row: span 2;
+  }
+
+  .item:nth-child(5) {
+    grid-column: span 2;
+  }
+}
+
+@media (max-width: 420px) {
+  .grid {
+    grid-auto-rows: 170px;
+  }
+}
+
+.item {
+  min-width: 0;
+}
+
+.tile {
+  position: relative;
+  display: block;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  border-radius: 4px;
+  background: #222;
+  color: #fff;
+}
+
+.tile img {
+  object-fit: cover;
+  transition: transform 0.6s ease;
+}
+
+.tile:hover img,
+.tile:focus-visible img {
+  transform: scale(1.04);
+}
+
+.overlay {
+  position: absolute;
+  inset: auto 0 0;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 4px;
+  padding: 48px 16px 16px;
+  background: linear-gradient(180deg, transparent, rgba(8, 10, 14, 0.86));
+}
+
+.tileTag {
+  font-family: var(--font-mono);
+  font-size: 10.5px;
+  font-weight: 500;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--ink);
+  background: var(--amber);
+  padding: 3px 7px;
+  border-radius: 2px;
+}
+
+.tileTitle {
+  margin-top: 4px;
+  font-family: var(--font-display);
+  font-weight: 600;
+  font-size: 16px;
+  line-height: 1.25;
+}
+
+.item:nth-child(1) .tileTitle {
+  font-size: clamp(17px, 2vw, 22px);
+}
+
+.tileCaption {
+  font-size: 12.5px;
+  color: rgba(255, 255, 255, 0.74);
+}
+
+/* Captions on small tiles would cover the photo; show them on the lead photo only. */
+.item:not(:nth-child(1)) .tileCaption {
+  display: none;
+}
+
+@media (max-width: 420px) {
+  .overlay {
+    padding: 36px 10px 10px;
+  }
+
+  .tileTitle {
+    font-size: 14px;
+  }
+}
+
+.zoom {
+  position: absolute;
+  top: 12px;
+  right: 12px;
+  display: grid;
+  place-items: center;
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  background: rgba(8, 10, 14, 0.55);
+  opacity: 0;
+  transition: opacity 0.2s ease;
+}
+
+.zoom svg {
+  width: 16px;
+  height: 16px;
+}
+
+.tile:hover .zoom,
+.tile:focus-visible .zoom {
+  opacity: 1;
+}
+
+@media (hover: none) {
+  .zoom {
+    opacity: 1;
+  }
+}
+
+/* ---- viewer ---- */
+.viewer {
+  width: 100vw;
+  height: 100dvh;
+  max-width: none;
+  max-height: none;
+  margin: 0;
+  padding: 56px 72px 24px;
+  border: 0;
+  background: rgba(6, 8, 12, 0.94);
+  color: #fff;
+}
+
+.viewer::backdrop {
+  background: rgba(6, 8, 12, 0.6);
+}
+
+.viewer[open] {
+  display: grid;
+  place-items: center;
+}
+
+.viewerFigure {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 14px;
+  width: 100%;
+  max-height: 100%;
+}
+
+/* A definite width, so the photo's max-width: 100% has something to resolve against. */
+.viewerImage {
+  display: flex;
+  justify-content: center;
+  width: 100%;
+}
+
+.viewerImage img {
+  width: auto;
+  height: auto;
+  max-width: min(100%, 1100px);
+  max-height: calc(100dvh - 180px);
+  border-radius: 4px;
+}
+
+.viewerCaption {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 6px 12px;
+  font-size: 14px;
+  text-align: center;
+}
+
+.viewerCaption strong {
+  font-family: var(--font-display);
+  font-size: 16px;
+}
+
+.viewerCaption > span:not(.tileTag) {
+  color: rgba(255, 255, 255, 0.72);
+}
+
+.counter {
+  font-family: var(--font-mono);
+  font-size: 12px;
+}
+
+.viewerButton {
+  position: absolute;
+  display: grid;
+  place-items: center;
+  width: 46px;
+  height: 46px;
+  border-radius: 50%;
+  border: 1px solid rgba(255, 255, 255, 0.24);
+  background: rgba(255, 255, 255, 0.06);
+  color: #fff;
+  cursor: pointer;
+}
+
+.viewerButton:hover {
+  background: rgba(255, 255, 255, 0.16);
+}
+
+.viewerButton:focus-visible {
+  outline: 2.5px solid var(--amber);
+  outline-offset: 2px;
+}
+
+.viewerButton svg {
+  width: 20px;
+  height: 20px;
+}
+
+.viewerClose {
+  top: 12px;
+  right: 12px;
+}
+
+.viewerPrev,
+.viewerNext {
+  top: 50%;
+  transform: translateY(-50%);
+}
+
+.viewerPrev {
+  left: 14px;
+}
+
+.viewerNext {
+  right: 14px;
+}
+
+@media (max-width: 640px) {
+  .viewer {
+    padding: 60px 12px 84px;
+  }
+
+  .viewerPrev,
+  .viewerNext {
+    top: auto;
+    bottom: 18px;
+    transform: none;
+  }
+
+  .viewerPrev {
+    left: calc(50% - 58px);
+  }
+
+  .viewerNext {
+    right: calc(50% - 58px);
+  }
+
+  .viewerImage img {
+    max-height: calc(100dvh - 230px);
+  }
+}

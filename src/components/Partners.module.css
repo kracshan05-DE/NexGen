@@ -58,11 +58,37 @@
   flex-wrap: nowrap;
   align-items: center;
   width: max-content;
-  animation: scrollPartners 26s linear infinite;
+  /* About 3.5 s per logo, whatever the number of logos. */
+  animation: scrollPartners var(--duration, 50s) linear infinite;
 }
 
-.runner:hover .track {
+.runner:hover .track,
+.section:has(.pause input:checked) .track {
   animation-play-state: paused;
+}
+
+.pause {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 8px;
+  width: max-content;
+  margin: -28px auto 20px;
+  font-size: 12.5px;
+  color: var(--ink-soft);
+  cursor: pointer;
+}
+
+.pause input {
+  width: 15px;
+  height: 15px;
+  accent-color: var(--ink);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .pause {
+    display: none;
+  }
 }
 
 @keyframes scrollPartners {
@@ -91,8 +117,14 @@
 }
 
 .logoImg {
-  height: 36px;
+  height: var(--logo-h, 40px);
   width: auto;
+}
+
+@media (max-width: 640px) {
+  .logoImg {
+    height: calc(var(--logo-h, 40px) * 0.8);
+  }
 }
 
 .text {

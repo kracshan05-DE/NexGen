@@ -1,11 +1,26 @@
 import type { StaticImageData } from "next/image";
+import liugong from "@/assets/partners/liugong.png";
+import jfcAustralia from "@/assets/partners/jfc-australia.png";
+import serenityOrthodontics from "@/assets/partners/serenity-orthodontics.png";
+import bartGroup from "@/assets/partners/bart-group.png";
+import rallyPickleball from "@/assets/partners/rally-pickleball.png";
+import westsideSmashRepairs from "@/assets/partners/westside-smash-repairs.png";
+import dameNellieMelbaKindergarten from "@/assets/partners/dame-nellie-melba-kindergarten.png";
+import microboss from "@/assets/partners/microboss.png";
+import westCrane from "@/assets/partners/west-crane.png";
+import futureSuperStars from "@/assets/partners/future-super-stars.png";
+import jerky3099 from "@/assets/partners/3099-jerky.png";
+import smashx from "@/assets/partners/smashx.png";
+import westendPallets from "@/assets/partners/westend-pallets.png";
+import eyecandyEyelashes from "@/assets/partners/eyecandy-eyelashes.png";
+import saltMovementRecovery from "@/assets/partners/salt-movement-recovery.png";
 import type { IconName } from "@/components/Icon";
 
 /**
  * SOCIAL PROOF — read before editing.
  *
- * The three arrays at the top (`testimonials`, `partners`, `team`) are what the
- * live site shows. They start EMPTY, and an empty array hides its section.
+ * The two arrays at the top (`testimonials`, `partners`) are what the
+ * live site shows. An empty array hides its section.
  * Add an entry only when it is real and the client has permission to publish it:
  * a testimonial must be a genuine quote from a genuine customer, and a partner
  * logo needs that company's consent.
@@ -35,23 +50,28 @@ export type Partner = {
   glyphColour?: string;
 };
 
-export type TeamMember = {
-  name: string;
-  role: string;
-  tags: string[];
-  bio: string;
-  /** Imported portrait. Falls back to initials when omitted. */
-  photo?: StaticImageData;
-  /** Placeholder-only: initials shown in the avatar when the name is a role. */
-  initials?: string;
-};
-
 // ---------------------------------------------------------------------------
 // Live content — real, verified, permission granted.
 // ---------------------------------------------------------------------------
 export const testimonials: Testimonial[] = [];
-export const partners: Partner[] = [];
-export const team: TeamMember[] = [];
+/** Client logos supplied by Nexgen (V13 design). Confirm each client is happy to be listed. */
+export const partners: Partner[] = [
+  { name: "LiuGong", logo: liugong },
+  { name: "JFC Australia", logo: jfcAustralia },
+  { name: "Serenity Orthodontics", logo: serenityOrthodontics },
+  { name: "Bart Group", logo: bartGroup },
+  { name: "The Rally Pickleball", logo: rallyPickleball },
+  { name: "Westside Smash Repairs", logo: westsideSmashRepairs },
+  { name: "Dame Nellie Melba Kindergarten", logo: dameNellieMelbaKindergarten },
+  { name: "Microboss", logo: microboss },
+  { name: "West Crane Services", logo: westCrane },
+  { name: "Future Super Stars Early Learning Centre", logo: futureSuperStars },
+  { name: "3099 Jerky", logo: jerky3099 },
+  { name: "SmashX", logo: smashx },
+  { name: "Westend Pallets", logo: westendPallets },
+  { name: "EyeCandy Eyelashes", logo: eyecandyEyelashes },
+  { name: "SALT Movement & Recovery", logo: saltMovementRecovery },
+];
 
 // ---------------------------------------------------------------------------
 // Illustrative content from the original design. Preview builds only.
@@ -84,21 +104,4 @@ export const placeholderPartners: Partner[] = [
   { name: "NORTHGATE", descriptor: "RETAIL & SHOPPING CENTRES", glyph: "retail", glyphColour: "#D98A15" },
   { name: "COASTAL FREIGHT", descriptor: "DISTRIBUTION", glyph: "truck", glyphColour: "#123CA8" },
   { name: "APEX INDUSTRIAL", descriptor: "MANUFACTURING", glyph: "peak", glyphColour: "#4B5563" },
-];
-
-export const placeholderTeam: TeamMember[] = [
-  {
-    name: "Operations Director",
-    initials: "OD",
-    role: "Client contracts & national scheduling",
-    tags: ["15+ yrs facility services", "Multi-site contracts"],
-    bio: "Oversees onboarding, crew rostering and service delivery across every active contract, and is the single point of escalation if anything needs to change on-site.",
-  },
-  {
-    name: "Compliance & Safety Manager",
-    initials: "CS",
-    role: "WHS, audits & reporting",
-    tags: ["WHS auditing", "ISO 14644 protocols"],
-    bio: "Maintains the WHS management system, runs site inductions, and signs off on the scope of work and reporting standard for every controlled-environment contract.",
-  },
 ];

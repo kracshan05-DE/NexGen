@@ -1,3 +1,4 @@
+import { site } from "@/content/site";
 import { createDatabaseSink } from "./database";
 import { createEmailSink } from "./email";
 import type { Lead, LeadSink, SinkName } from "./types";
@@ -12,12 +13,14 @@ type Env = Record<string, string | undefined>;
 export function configuredSinks(env: Env = process.env): LeadSink[] {
   const sinks: LeadSink[] = [];
 
-  if (env.RESEND_API_KEY && env.ENQUIRY_FROM_EMAIL && env.ENQUIRY_TO_EMAIL) {
+  // Enquiries go to the site's published sales address unless
+  // ENQUIRY_TO_EMAIL names a different inbox (or several, comma separated).
+  if (env.RESEND_API_KEY && env.ENQUIRY_FROM_EMAIL) {
     sinks.push(
       createEmailSink({
         apiKey: env.RESEND_API_KEY,
         from: env.ENQUIRY_FROM_EMAIL,
-        to: env.ENQUIRY_TO_EMAIL,
+        to: env.ENQUIRY_TO_EMAIL || site.email,
       }),
     );
   }

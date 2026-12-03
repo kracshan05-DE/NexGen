@@ -3,7 +3,7 @@ import { listEnquiriesForExport } from "@/lib/admin/enquiries";
 import { formatDateTime, toCsv } from "@/lib/admin/format";
 import { requireAdmin } from "@/lib/admin/session";
 import { parseView, statusLabel } from "@/lib/admin/statuses";
-import { facilityLabel, formatRange, frequencyLabel } from "@/lib/estimator";
+import { facilityLabel, requestLabel } from "@/lib/admin/labels";
 import { isAdminConfigured } from "@/lib/supabase/config";
 
 /** Downloads the current dashboard view as a spreadsheet-ready CSV file. */
@@ -22,34 +22,30 @@ export async function GET(request: NextRequest) {
       "Reference",
       "Received",
       "Status",
+      "Request",
+      "Service",
       "Name",
-      "Company",
-      "Email",
       "Phone",
-      "Facility type",
-      "Site suburb or postcode",
-      "Message",
-      "Estimate floor area (sqm)",
-      "Estimate frequency",
-      "Estimate per visit",
-      "Estimate per month",
+      "Email",
+      "Requirement",
+      "Company (older form)",
+      "Facility type (older form)",
+      "Site location (older form)",
       "Internal notes",
     ],
     rows.map((row) => [
       row.reference,
       formatDateTime(row.received_at),
       statusLabel(row.status),
+      requestLabel(row.request_type),
+      row.service,
       row.name,
-      row.company,
-      row.email,
       row.phone,
+      row.email,
+      row.message,
+      row.company,
       facilityLabel(row.facility_type),
       row.location,
-      row.message,
-      row.estimate?.area,
-      row.estimate ? frequencyLabel(row.estimate.frequency) : null,
-      row.estimate ? formatRange(row.estimate.perVisit) : null,
-      row.estimate ? formatRange(row.estimate.monthly) : null,
       row.notes,
     ]),
   );

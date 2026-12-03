@@ -1,3 +1,14 @@
+/* A faint blueprint grid and warm glow, as in the V13 design. */
+.section {
+  position: relative;
+  background:
+    radial-gradient(60% 50% at 100% 0%, rgba(242, 167, 60, 0.1), transparent 70%),
+    radial-gradient(50% 40% at 0% 100%, rgba(27, 79, 219, 0.06), transparent 70%),
+    linear-gradient(rgba(18, 22, 28, 0.035) 1px, transparent 1px) 0 0 / 48px 48px,
+    linear-gradient(90deg, rgba(18, 22, 28, 0.035) 1px, transparent 1px) 0 0 / 48px 48px,
+    #fff;
+}
+
 .grid {
   display: grid;
   grid-template-columns: repeat(3, 1fr);
@@ -5,6 +16,9 @@
 }
 
 .card {
+  display: flex;
+  flex-direction: column;
+  background: #fff;
   border: 1px solid var(--line);
   position: relative;
   overflow: hidden;
@@ -41,7 +55,10 @@
 }
 
 .body {
-  padding: 22px 24px 26px;
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  padding: 22px 24px 24px;
 }
 
 .num {
@@ -63,18 +80,97 @@
   line-height: 1.55;
 }
 
+.quote {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  align-self: flex-start;
+  margin-top: auto;
+  padding-top: 18px;
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--accent);
+}
+
+.quote svg {
+  width: 15px;
+  height: 15px;
+  transition: transform 0.2s ease;
+}
+
+.quote:hover svg {
+  transform: translateX(3px);
+}
+
+/* The whole card is clickable; the link's box is stretched over it. */
+.quote::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+}
+
+.card:has(.quote:focus-visible) {
+  outline: 2.5px solid var(--accent);
+  outline-offset: 2px;
+}
+
+.quote:focus-visible {
+  outline: none;
+}
+
 @media (max-width: 900px) {
   .grid {
     grid-template-columns: repeat(2, 1fr);
   }
 }
 
+.swipe {
+  display: none;
+}
+
+/* Phones: a swipeable row of cards instead of a 12-card-long column. */
 @media (max-width: 600px) {
   .grid {
-    grid-template-columns: 1fr;
+    grid-template-columns: none;
+    grid-auto-flow: column;
+    grid-auto-columns: 82%;
+    gap: 14px;
+    overflow-x: auto;
+    scroll-snap-type: x mandatory;
+    overscroll-behavior-x: contain;
+    margin: 0 calc(var(--gutter) * -1);
+    padding: 0 var(--gutter) 18px;
+    scroll-padding-inline: var(--gutter);
+    scrollbar-width: thin;
+  }
+
+  .card {
+    scroll-snap-align: start;
+  }
+
+  /* Cards in a sideways scroller have no vertical entry to animate. */
+  .grid > .card {
+    animation: none;
   }
 
   .image {
-    height: 200px;
+    height: 180px;
+  }
+}
+
+@media (max-width: 600px) {
+  .swipe {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    margin-top: 4px;
+    font-size: 13px;
+    color: var(--ink-faint);
+  }
+
+  .swipe svg {
+    width: 14px;
+    height: 14px;
   }
 }
